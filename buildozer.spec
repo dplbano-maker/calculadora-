@@ -55,6 +55,15 @@ android.ndk = 25b
 # (int) Android NDK API to use. This is the minimum API your app will support, it should usually match android.minapi.
 android.ndk_api = 21
 
+# (str) Android NDK directory (if empty, it will be automatically downloaded.)
+android.ndk_path = /usr/local/lib/android/sdk/ndk/27.3.13750724
+
+# (str) Android SDK directory (if empty, it will be automatically downloaded.)
+android.sdk_path = /usr/local/lib/android/sdk
+
+# (bool) If True, then skip trying to update the Android sdk
+android.skip_update = True
+
 # (bool) If True, then automatically accept SDK license
 android.accept_sdk_license = True
 
