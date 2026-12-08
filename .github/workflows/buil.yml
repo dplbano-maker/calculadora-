@@ -1,17 +1,14 @@
 name: CI
-
 on:
   push:
     branches: [ main ]
-  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -27,28 +24,35 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git zip unzip python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake lld aidl ccache
+          sudo apt-get install -y build-essential git zip unzip python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake lld aidl
 
       - name: Install Buildozer and Cython
         run: |
-          pip install --upgrade pip setuptools wheel
+          pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Link Android SDK cmdline-tools for Buildozer
+      - name: Ensure Android API 34 and SDK links
         run: |
           sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest /usr/local/lib/android/sdk/tools
+          if [ ! -d "/usr/local/lib/android/sdk/platforms/android-34" ]; then
+            yes | sudo /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk "platforms;android-34"
+          fi
 
-      - name: Cache Buildozer directory
+      - name: Get Date
+        id: get-date
+        run: |
+          echo "date=$(/bin/date -u "+%Y%m%d")" >> "$GITHUB_OUTPUT"
+        shell: bash
+
+      - name: Cache Buildozer local directory
         uses: actions/cache@v4
         with:
-          path: |
-            .buildozer
-            ~/.buildozer
-          key: ${{ runner.os }}-ndk25b-${{ hashFiles('buildozer.spec') }}
+          path: .buildozer
+          key: ${{ runner.os }}-v6-${{ steps.get-date.outputs.date }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Build with Buildozer
         run: |
-          yes | buildozer -v android debug
+          buildozer -v android debug
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
