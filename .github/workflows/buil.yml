@@ -41,17 +41,22 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-global-v3-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-global-v4-${{ hashFiles('buildozer.spec') }}
 
       - name: Cache Buildozer local directory
         uses: actions/cache@v4
         with:
           path: .buildozer
-          key: ${{ runner.os }}-v3-${{ steps.get-date.outputs.date }}-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-v4-${{ steps.get-date.outputs.date }}-${{ hashFiles('buildozer.spec') }}
+
+      - name: Prepare Android SDK build-tools for Buildozer
+        run: |
+          mkdir -p ~/.buildozer/android/platform/android-sdk
+          ln -sfn /usr/local/lib/android/sdk/build-tools ~/.buildozer/android/platform/android-sdk/build-tools
+          ls -la ~/.buildozer/android/platform/android-sdk/build-tools/
 
       - name: Build with Buildozer
         run: |
-          export PATH=$PATH:$(find /usr/local/lib/android/sdk/build-tools -maxdepth 1 | sort -V | tail -n 1)
           buildozer -v android debug
 
       - name: Upload artifacts
