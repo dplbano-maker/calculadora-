@@ -19,7 +19,7 @@ source.include_exts = py,png,jpg,kv,atlas
 version = 0.1
 
 # (list) Application requirements
-requirements = python3,kivy==2.1.0,kivymd==0.104.2,pillow
+requirements = python3,kivy==2.3.0,kivymd==1.2.0,pillow
 
 # (str) Presplash of the application
 presplash.filename = %(source.dir)s/calcu.png
@@ -34,7 +34,7 @@ orientation = portrait
 # OSX Specific
 #
 osx.python_version = 3.10
-osx.kivy_version = 2.1.0
+osx.kivy_version = 2.3.0
 
 #
 # Android specific
@@ -44,7 +44,7 @@ osx.kivy_version = 2.1.0
 fullscreen = 0
 
 # (int) Target Android API, should be as high as possible.
-android.api = 34
+android.api = 33
 
 # (int) Minimum API your APK / AAB will support.
 android.minapi = 21
@@ -83,7 +83,7 @@ ios.codesign.allowed = false
 [buildozer]
 
 # (int) Log level (0 = error only, 1 = info, 2 = debug (with command output))
-log_level = 1
+log_level = 2
 
 # (int) Display warning if buildozer is run as root (0 = False, 1 = True)
 warn_on_root = 0
