@@ -1,199 +1,276 @@
-import os
 import json
-from kivy.app import App
+import os
+from typing import Any
 from kivy.lang import Builder
 from kivy.core.window import Window
-from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.button import Button
-from kivy.uix.label import Label
-from kivy.uix.popup import Popup
-from kivy.uix.scrollview import ScrollView
-from kivy.metrics import dp
+from kivy.uix.widget import Widget
+from kivymd.app import MDApp
+from kivymd.uix.dialog import MDDialog
+from kivymd.uix.button import MDFlatButton
+from kivymd.uix.list import OneLineListItem, MDList
+from kivymd.uix.boxlayout import MDBoxLayout
+from kivymd.uix.scrollview import MDScrollView
 
 Window.size = (360, 640)
 
 KV = '''
-<CalcButton@Button>:
-    font_size: "22sp"
-    bold: True
-    background_normal: ""
-    background_color: (0.18, 0.18, 0.18, 1)
-    color: (1, 1, 1, 1)
+MDBoxLayout:
+    orientation: 'vertical'
+    md_bg_color: 0.96, 0.93, 0.99, 1
 
-<OpButton@CalcButton>:
-    background_color: (0.13, 0.59, 0.95, 1)
+    MDTopAppBar:
+        title: "Pamela Baño 💜"
+        elevation: 1
+        md_bg_color: 0.62, 0.36, 0.82, 1
+        specific_text_color: 1, 1, 1, 1
+        right_action_items: [["history", lambda x: app.mostrar_historial()]]
 
-BoxLayout:
-    orientation: "vertical"
-    canvas.before:
-        Color:
-            rgba: (0.07, 0.07, 0.07, 1)
-        Rectangle:
-            pos: self.pos
-            size: self.size
-
-    BoxLayout:
-        size_hint_y: None
-        height: dp(56)
-        padding: [dp(16), 0, dp(12), 0]
-        canvas.before:
-            Color:
-                rgba: (0.13, 0.59, 0.95, 1)
-            Rectangle:
-                pos: self.pos
-                size: self.size
-
-        Label:
-            text: "Calculadora"
-            font_size: "20sp"
-            bold: True
-            halign: "left"
-            valign: "middle"
-            text_size: self.size
-
-        Button:
-            text: "Historial"
-            size_hint: (None, None)
-            size: (dp(90), dp(36))
-            pos_hint: {"center_y": 0.5}
-            background_normal: ""
-            background_color: (0.09, 0.46, 0.82, 1)
-            bold: True
-            on_release: app.mostrar_historial()
-
-    BoxLayout:
-        orientation: "vertical"
+    MDBoxLayout:
         size_hint_y: 0.30
-        padding: dp(20)
-        spacing: dp(5)
+        padding: dp(16)
 
-        Label:
-            id: lbl_expresion
-            text: ""
-            halign: "right"
-            valign: "bottom"
-            font_size: "20sp"
-            color: (0.7, 0.7, 0.7, 1)
-            text_size: self.size
+        MDCard:
+            orientation: 'vertical'
+            padding: dp(18)
+            spacing: dp(4)
+            radius: [24, 24, 24, 24]
+            elevation: 2
+            md_bg_color: 1, 1, 1, 1
 
-        Label:
-            id: lbl_resultado
-            text: "0"
-            halign: "right"
-            valign: "middle"
-            font_size: "42sp"
-            bold: True
-            color: (1, 1, 1, 1)
-            text_size: self.size
+            MDLabel:
+                id: lbl_expresion
+                text: ""
+                halign: "right"
+                font_style: "H6"
+                theme_text_color: "Custom"
+                text_color: 0.58, 0.42, 0.72, 1
 
-    GridLayout:
+            MDLabel:
+                id: lbl_resultado
+                text: "0"
+                halign: "right"
+                font_style: "H3"
+                bold: True
+                theme_text_color: "Custom"
+                text_color: 0.28, 0.10, 0.45, 1
+
+    MDGridLayout:
         cols: 4
-        spacing: dp(8)
-        padding: dp(12)
+        spacing: dp(10)
+        padding: dp(14)
         size_hint_y: 0.70
 
-        # Fila 1
-        CalcButton:
+        MDRaisedButton:
             text: "C"
-            background_color: (0.85, 0.25, 0.25, 1)
+            size_hint: 1, 1
+            font_size: "20sp"
+            bold: True
+            elevation: 1
+            md_bg_color: 0.76, 0.25, 0.52, 1
+            text_color: 1, 1, 1, 1
             on_release: app.limpiar()
-        CalcButton:
-            text: "DEL"
-            background_color: (0.32, 0.32, 0.32, 1)
+        MDRaisedButton:
+            text: "⌫"
+            size_hint: 1, 1
+            font_size: "20sp"
+            elevation: 1
+            md_bg_color: 0.85, 0.75, 0.95, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.borrar_ultimo()
-        OpButton:
-            text: "/"
+        MDRaisedButton:
+            text: "÷"
+            size_hint: 1, 1
+            font_size: "24sp"
+            bold: True
+            elevation: 1
+            md_bg_color: 0.62, 0.36, 0.82, 1
+            text_color: 1, 1, 1, 1
             on_release: app.agregar_caracter("/")
-        OpButton:
-            text: "*"
+        MDRaisedButton:
+            text: "×"
+            size_hint: 1, 1
+            font_size: "24sp"
+            bold: True
+            elevation: 1
+            md_bg_color: 0.62, 0.36, 0.82, 1
+            text_color: 1, 1, 1, 1
             on_release: app.agregar_caracter("*")
 
-        # Fila 2
-        CalcButton:
+        MDRaisedButton:
             text: "7"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("7")
-        CalcButton:
+        MDRaisedButton:
             text: "8"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("8")
-        CalcButton:
+        MDRaisedButton:
             text: "9"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("9")
-        OpButton:
-            text: "-"
+        MDRaisedButton:
+            text: "−"
+            size_hint: 1, 1
+            font_size: "24sp"
+            bold: True
+            elevation: 1
+            md_bg_color: 0.62, 0.36, 0.82, 1
+            text_color: 1, 1, 1, 1
             on_release: app.agregar_caracter("-")
 
-        # Fila 3
-        CalcButton:
+        MDRaisedButton:
             text: "4"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("4")
-        CalcButton:
+        MDRaisedButton:
             text: "5"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("5")
-        CalcButton:
+        MDRaisedButton:
             text: "6"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("6")
-        OpButton:
+        MDRaisedButton:
             text: "+"
+            size_hint: 1, 1
+            font_size: "24sp"
+            bold: True
+            elevation: 1
+            md_bg_color: 0.62, 0.36, 0.82, 1
+            text_color: 1, 1, 1, 1
             on_release: app.agregar_caracter("+")
 
-        # Fila 4
-        CalcButton:
+        MDRaisedButton:
             text: "1"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("1")
-        CalcButton:
+        MDRaisedButton:
             text: "2"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("2")
-        CalcButton:
+        MDRaisedButton:
             text: "3"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("3")
-        CalcButton:
+        MDRaisedButton:
             text: "="
-            background_color: (0.0, 0.59, 0.53, 1)
+            size_hint: 1, 1
+            font_size: "24sp"
+            bold: True
+            elevation: 2
+            md_bg_color: 0.45, 0.18, 0.72, 1
+            text_color: 1, 1, 1, 1
             on_release: app.calcular()
 
-        # Fila 5
-        CalcButton:
+        MDRaisedButton:
             text: "0"
+            size_hint: 1, 1
+            font_size: "21sp"
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter("0")
-        CalcButton:
+        MDRaisedButton:
             text: "."
+            size_hint: 1, 1
+            font_size: "24sp"
+            bold: True
+            elevation: 1
+            md_bg_color: 1, 1, 1, 1
+            text_color: 0.28, 0.10, 0.45, 1
             on_release: app.agregar_caracter(".")
-        Widget:
-        Widget:
+        MDWidget:
+        MDWidget:
 '''
 
 
-class CalculadoraApp(App):
+class CalculadoraApp(MDApp):
     ARCHIVO_HISTORIAL = "historial.json"
     OPERADORES = ("+", "-", "*", "/")
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.expresion_actual = ""
-        self.historial = self.cargar_historial()
-        self.popup_historial = None
+        self.expresion_actual: str = ""
+        self.historial: list[str] = self.cargar_historial()
+        self.dialogo_historial: MDDialog | None = None
 
-    def build(self):
-        self.title = "Calculadora"
+    def _obtener_root(self) -> Widget | None:
+        return self.root
+
+    def _set_textos(self, resultado: str, expresion: str | None = None) -> None:
+        root = self._obtener_root()
+        if root is None:
+            return
+        ids = getattr(root, "ids", None)
+        if not ids:
+            return
+        if expresion is not None and "lbl_expresion" in ids:
+            ids["lbl_expresion"].text = expresion
+        if "lbl_resultado" in ids:
+            ids["lbl_resultado"].text = resultado
+
+    def build(self) -> Widget:
+        self.theme_cls.theme_style = "Light"
+        self.theme_cls.primary_palette = "Purple"
+        self.theme_cls.accent_palette = "DeepPurple"
         return Builder.load_string(KV)
 
-    def agregar_caracter(self, caracter: str):
-        if self.expresion_actual and self.expresion_actual[-1] in self.OPERADORES and caracter in self.OPERADORES:
+    def agregar_caracter(self, caracter: str) -> None:
+        if (
+            self.expresion_actual
+            and self.expresion_actual[-1] in self.OPERADORES
+            and caracter in self.OPERADORES
+        ):
             self.expresion_actual = self.expresion_actual[:-1] + caracter
         else:
             self.expresion_actual += caracter
-        self.root.ids.lbl_resultado.text = self.expresion_actual
+        self._set_textos(self.expresion_actual)
 
-    def limpiar(self):
+    def limpiar(self) -> None:
         self.expresion_actual = ""
-        self.root.ids.lbl_expresion.text = ""
-        self.root.ids.lbl_resultado.text = "0"
+        self._set_textos("0", expresion="")
 
-    def borrar_ultimo(self):
+    def borrar_ultimo(self) -> None:
         self.expresion_actual = self.expresion_actual[:-1]
-        self.root.ids.lbl_resultado.text = self.expresion_actual if self.expresion_actual else "0"
+        self._set_textos(self.expresion_actual if self.expresion_actual else "0")
 
-    def calcular(self):
+    def calcular(self) -> None:
         if not self.expresion_actual:
             return
 
@@ -207,103 +284,90 @@ class CalculadoraApp(App):
             resultado_str = str(resultado)
             registro = f"{self.expresion_actual} = {resultado_str}"
 
-            self.root.ids.lbl_expresion.text = self.expresion_actual
-            self.root.ids.lbl_resultado.text = resultado_str
-
+            self._set_textos(resultado_str, expresion=self.expresion_actual)
             self.guardar_en_historial(registro)
             self.expresion_actual = resultado_str
 
         except ZeroDivisionError:
-            self.root.ids.lbl_resultado.text = "Error: Div/0"
+            self._set_textos("Error: Div/0")
             self.expresion_actual = ""
         except Exception:
-            self.root.ids.lbl_resultado.text = "Error"
+            self._set_textos("Error")
             self.expresion_actual = ""
 
     def cargar_historial(self) -> list[str]:
         if os.path.exists(self.ARCHIVO_HISTORIAL):
             try:
                 with open(self.ARCHIVO_HISTORIAL, "r", encoding="utf-8") as f:
-                    return json.load(f)
+                    data = json.load(f)
+                    if isinstance(data, list):
+                        return [str(x) for x in data]
             except (json.JSONDecodeError, IOError):
                 return []
         return []
 
-    def guardar_en_historial(self, registro: str):
+    def guardar_en_historial(self, registro: str) -> None:
         self.historial.insert(0, registro)
         with open(self.ARCHIVO_HISTORIAL, "w", encoding="utf-8") as f:
             json.dump(self.historial, f, ensure_ascii=False, indent=4)
 
-    def borrar_historial(self, *args):
+    def borrar_historial(self, *args: Any) -> None:
         self.historial.clear()
         if os.path.exists(self.ARCHIVO_HISTORIAL):
             os.remove(self.ARCHIVO_HISTORIAL)
-        if self.popup_historial:
-            self.popup_historial.dismiss()
+        if self.dialogo_historial is not None:
+            self.dialogo_historial.dismiss()
 
-    def usar_item_historial(self, texto_item: str):
+    def usar_item_historial(self, texto_item: str) -> None:
         resultado = texto_item.split("=")[-1].strip()
         self.expresion_actual = resultado
-        self.root.ids.lbl_resultado.text = resultado
-        if self.popup_historial:
-            self.popup_historial.dismiss()
+        self._set_textos(resultado)
+        if self.dialogo_historial is not None:
+            self.dialogo_historial.dismiss()
 
-    def mostrar_historial(self):
-        contenido = BoxLayout(orientation="vertical", spacing=dp(10), padding=dp(10))
-
-        scroll = ScrollView()
-        lista = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(6))
-        lista.bind(minimum_height=lista.setter("height"))
+    def mostrar_historial(self) -> None:
+        contenedor = MDBoxLayout(
+            orientation="vertical",
+            size_hint_y=None,
+            height="320dp"
+        )
+        scroll = MDScrollView()
+        lista = MDList()
 
         if not self.historial:
-            lista.add_widget(
-                Label(
-                    text="No hay cálculos guardados.",
-                    size_hint_y=None,
-                    height=dp(44),
-                    color=(0.8, 0.8, 0.8, 1),
-                )
-            )
+            lista.add_widget(OneLineListItem(text="Historial de Pamela Baño vacío 💜"))
         else:
             for item in self.historial:
-                btn_item = Button(
-                    text=item,
-                    size_hint_y=None,
-                    height=dp(44),
-                    background_normal="",
-                    background_color=(0.22, 0.22, 0.22, 1),
-                    on_release=lambda btn, t=item: self.usar_item_historial(t),
+                lista.add_widget(
+                    OneLineListItem(
+                        text=item,
+                        on_release=lambda _x, t=item: self.usar_item_historial(t)
+                    )
                 )
-                lista.add_widget(btn_item)
 
         scroll.add_widget(lista)
-        contenido.add_widget(scroll)
+        contenedor.add_widget(scroll)
 
-        botones_pie = BoxLayout(size_hint_y=None, height=dp(42), spacing=dp(10))
-        btn_borrar = Button(
-            text="BORRAR TODO",
-            background_normal="",
-            background_color=(0.85, 0.25, 0.25, 1),
-            bold=True,
-            on_release=self.borrar_historial,
-        )
-        btn_cerrar = Button(
-            text="CERRAR",
-            background_normal="",
-            background_color=(0.35, 0.35, 0.35, 1),
-            bold=True,
-            on_release=lambda *args: self.popup_historial.dismiss(),
-        )
-        botones_pie.add_widget(btn_borrar)
-        botones_pie.add_widget(btn_cerrar)
-        contenido.add_widget(botones_pie)
-
-        self.popup_historial = Popup(
+        self.dialogo_historial = MDDialog(
             title="Historial de Cálculos",
-            content=contenido,
-            size_hint=(0.9, 0.7),
+            type="custom",
+            content_cls=contenedor,
+            buttons=[
+                MDFlatButton(
+                    text="BORRAR TODO",
+                    theme_text_color="Custom",
+                    text_color=(0.76, 0.25, 0.52, 1),
+                    on_release=self.borrar_historial
+                ),
+                MDFlatButton(
+                    text="CERRAR",
+                    theme_text_color="Custom",
+                    text_color=(0.45, 0.18, 0.72, 1),
+                    on_release=lambda _x: self.dialogo_historial.dismiss() if self.dialogo_historial else None
+                ),
+            ],
         )
-        self.popup_historial.open()
+        self.dialogo_historial.open()
 
 
 if __name__ == "__main__":
