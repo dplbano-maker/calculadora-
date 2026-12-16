@@ -1,9 +1,12 @@
+from __future__ import annotations
+
 import json
 import os
 from typing import Any
 from kivy.lang import Builder
 from kivy.core.window import Window
 from kivy.uix.widget import Widget
+from kivy.utils import platform
 from kivymd.app import MDApp
 from kivymd.uix.dialog import MDDialog
 from kivymd.uix.button import MDFlatButton
@@ -11,7 +14,8 @@ from kivymd.uix.list import OneLineListItem, MDList
 from kivymd.uix.boxlayout import MDBoxLayout
 from kivymd.uix.scrollview import MDScrollView
 
-Window.size = (360, 640)
+if platform not in ("android", "ios"):
+    Window.size = (360, 640)
 
 KV = '''
 MDBoxLayout:

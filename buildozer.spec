@@ -19,13 +19,13 @@ source.include_exts = py,png,jpg,kv,atlas
 version = 0.1
 
 # (list) Application requirements
-requirements = python3,kivy==2.3.0,kivymd==1.2.0,pillow
+requirements = python3,kivy==2.3.1,kivymd==1.2.0,pillow
 
 # (str) Presplash of the application
-presplash.filename = %(source.dir)s/calcu.png
+presplash.filename = %(source.dir)s/calculadora.png
 
 # (str) Icon of the application
-icon.filename = %(source.dir)s/calcu.png
+icon.filename = %(source.dir)s/calculadora.png
 
 # (list) Supported orientations
 orientation = portrait

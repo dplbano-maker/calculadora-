@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -26,9 +29,10 @@ jobs:
 
       - name: Install Android API 33
         run: |
-          yes | sudo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            --licenses
-          sudo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+          SDK_DIR="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          sudo chown -R "$(whoami)":"$(id -gn)" "$SDK_DIR"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" \
             "platforms;android-33" \
             "build-tools;33.0.2"
@@ -36,16 +40,21 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git zip unzip python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake lld aidl ccache
+          sudo apt-get install -y \
+            build-essential git zip unzip python3-pip autoconf automake \
+            libtool libltdl-dev pkg-config zlib1g-dev libncurses5-dev \
+            libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev \
+            lld aidl ccache gettext
 
       - name: Install Buildozer and Cython
         run: |
           pip install --upgrade pip setuptools wheel
-          pip install buildozer "cython>=3.0.0,<3.1.0"
+          pip install buildozer "cython>=3.0.0,<=3.0.12"
 
       - name: Link Android SDK cmdline-tools for Buildozer
         run: |
-          sudo ln -sfn /usr/local/lib/android/sdk/cmdline-tools/latest /usr/local/lib/android/sdk/tools
+          SDK_DIR="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          ln -sfn "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools"
 
       - name: Cache Buildozer directory
         uses: actions/cache@v4
@@ -53,14 +62,25 @@ jobs:
           path: |
             .buildozer
             ~/.buildozer
-          key: ${{ runner.os }}-kivy230-ndk25b-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-kivy231-ndk25b-${{ hashFiles('buildozer.spec') }}
 
-      - name: Build with Buildozer
+      - name: Build APK with Buildozer
         run: |
-          yes | buildozer -v android debug
+          buildozer -v android debug
+          ls -lh bin/*.apk
 
-      - name: Upload artifacts
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: package
+          name: calculadora-apk
           path: bin/*.apk
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1
+          name: Calculadora APK (v0.1)
+          body: APK compilado automáticamente con Buildozer mediante GitHub Actions.
+          files: bin/*.apk
+          fail_on_unmatched_files: true
+          make_latest: true
