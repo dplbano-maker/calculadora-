@@ -74,12 +74,18 @@ jobs:
         if: failure()
         run: |
           python3 - <<'EOF'
-          import os, glob
+          import os, re
+          ansi = re.compile(r'\x1b\[[0-9;]*m')
           lines = []
           if os.path.exists("buildozer.log"):
               with open("buildozer.log", "r", errors="replace") as f:
-                  lines = f.read().splitlines()[-60:]
-          msg = "\n".join(lines) if lines else "No buildozer.log found"
+                  for raw in f:
+                      clean = ansi.sub("", raw).rstrip()
+                      if re.match(r'^#\s{3,}[A-Za-z0-9_]+\s*=', clean):
+                          continue
+                      lines.append(clean)
+          tail = lines[-45:] if lines else ["No buildozer.log found"]
+          msg = "\n".join(tail)[-3500:]
           print(msg)
           escaped = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
           print(f"::error title=Buildozer Failure::{escaped}")
