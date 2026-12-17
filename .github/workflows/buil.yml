@@ -62,7 +62,30 @@ jobs:
           path: |
             .buildozer
             ~/.buildozer
-          key: ${{ runner.os }}-kivy231-ndk25b-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-kivy231-ndk25b-v2-${{ hashFiles('buildozer.spec') }}
+
+      - name: Prepare patched python-for-android
+        run: |
+          P4A_DIR=".buildozer/android/platform/python-for-android"
+          if [ ! -d "$P4A_DIR" ]; then
+            mkdir -p .buildozer/android/platform
+            git clone -b master --single-branch --depth 1 https://github.com/kivy/python-for-android.git "$P4A_DIR"
+          fi
+          python3 - <<'EOF'
+          p = ".buildozer/android/platform/python-for-android/pythonforandroid/build.py"
+          with open(p, "r", encoding="utf-8") as f:
+              src = f.read()
+          target = "shprint(host_python, '-m', 'venv', 'venv')"
+          replacement = "import shutil as _shutil; _shutil.rmtree('venv', ignore_errors=True)\n        shprint(host_python, '-m', 'venv', 'venv')"
+          if "_shutil.rmtree('venv'" not in src:
+              assert target in src, "Expected venv call not found in build.py"
+              src = src.replace(target, replacement, 1)
+              with open(p, "w", encoding="utf-8") as f:
+                  f.write(src)
+              print("Patched python-for-android build.py successfully.")
+          else:
+              print("Patch already applied.")
+          EOF
 
       - name: Build APK with Buildozer
         run: |
